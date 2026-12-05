@@ -5,7 +5,8 @@
 import React, { useCallback, useState } from 'react';
 import { FEEDBACK_CONTACT, IS_DEMO } from '../../src/core/appVariant';
 import { hasUserData, seedDemoData } from '../../src/logic/demoData';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Constants from 'expo-constants';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../../src/components/ui/Screen';
@@ -16,6 +17,10 @@ import { BottomSheet } from '../../src/components/ui/overlays';
 import { useDataVersion, useDatabase, useSettings, useTheme, useToast } from '../../src/state/AppContexts';
 import type { ThemeMode } from '../../src/models/types';
 import { validateSettingsPatch } from '../../src/logic/validation';
+
+const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
+// Должна совпадать со ссылкой в карточке RuStore; файл PRIVACY.md лежит в ветке main.
+const PRIVACY_URL = 'https://github.com/Raphaelo48/StudySync/blob/main/PRIVACY.md';
 
 const THEME_LABELS: Record<ThemeMode, string> = { light: 'светлая', dark: 'тёмная', system: 'системная' };
 
@@ -206,12 +211,20 @@ export default function ProfileScreen() {
       <SectionTitle title="О приложении" />
       <Card>
         <Text style={{ color: colors.textSecondary, fontSize: fontSizes.sm, lineHeight: 20 }}>
-          StudySync 1.0.0{IS_DEMO ? ' (демо)' : ''} — офлайн-планировщик учёбы. Приложение не отправляет ваши данные на сервер,
-          не использует скрытую аналитику и не наказывает за пропуски. Расписание, задачи и статистика
-          хранятся локально в SQLite; экспорт и импорт доступны в разделе «Данные».
+          StudySync {APP_VERSION}{IS_DEMO ? ' (демо)' : ''} — офлайн-планировщик учёбы. Задачи, расписание, конспекты и статистика
+          хранятся только на этом телефоне. В сеть приложение обращается лишь за публичным расписанием КГЭУ;
+          аккаунтов, рекламы и аналитики нет. Экспорт и импорт данных — в разделе «Данные».
         </Text>
         <View style={{ height: spacing.md }} />
         <Button title="Открыть раздел данных" variant="secondary" icon="folder-open-outline" onPress={() => router.push('/data')} />
+        <View style={{ height: spacing.sm }} />
+        <Button
+          testID="profile-privacy"
+          title="Политика конфиденциальности"
+          variant="ghost"
+          icon="shield-checkmark-outline"
+          onPress={() => void Linking.openURL(PRIVACY_URL)}
+        />
       </Card>
       <View style={{ height: 24 }} />
 

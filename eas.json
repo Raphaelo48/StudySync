@@ -17,6 +17,12 @@
     "production": {
       "autoIncrement": true
     },
+    "rustore": {
+      "extends": "production",
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "demo": {
       "distribution": "internal",
       "android": {

@@ -33,7 +33,7 @@ import { formatDateFull, formatTime } from '../src/core/time';
 import { logger } from '../src/core/logger';
 import { resyncAllNotifications } from '../src/notifications/scheduler';
 import { getNotificationClient } from '../src/notifications/client';
-import { photosSizeBytes, readPhotosBase64, writePhotosBase64 } from '../src/logic/lessonPhotos';
+import { deleteAllPhotos, photosSizeBytes, readPhotosBase64, writePhotosBase64 } from '../src/logic/lessonPhotos';
 
 export default function DataScreen() {
   const { colors, fontSizes, spacing, radii } = useTheme();
@@ -182,13 +182,18 @@ export default function DataScreen() {
     setBusy('wipe');
     try {
       const { internalBackupId } = await wipeAllData(db);
-      logger.info('data', 'Выполнен сброс данных', { internalBackupId });
+      const photosCleared = deleteAllPhotos();
+      logger.info('data', 'Выполнен сброс данных', { internalBackupId, photosCleared });
       await reloadSettings();
       await resyncAllNotifications(db, getNotificationClient());
       bump();
       setConfirmWipe(false);
       setConfirmWipeFinal(false);
-      toast.success('Данные удалены. Внутренняя копия сохранена и доступна для восстановления.');
+      toast.success(
+        photosCleared
+          ? 'Данные и фотографии удалены. Внутренняя копия сохранена без фотографий и доступна для восстановления.'
+          : 'Данные удалены, но не все фотографии удалось удалить. Очистите данные приложения в настройках Android.'
+      );
       await loadBackups();
     } catch (e) {
       logger.error('data', 'Ошибка сброса данных', e);
@@ -323,8 +328,9 @@ export default function DataScreen() {
         <SectionTitle title="Опасная зона" />
         <Card style={{ borderColor: colors.danger, borderWidth: 1 }}>
           <Text style={{ color: colors.textSecondary, fontSize: fontSizes.sm, lineHeight: 19, marginBottom: spacing.md }}>
-            Полный сброс удалит все предметы, задачи, события, сессии и цели, вернув настройки к исходным.
+            Полный сброс удалит все предметы, задачи, события, сессии, цели и фотографии конспектов, вернув настройки к исходным.
             Перед сбросом автоматически создаётся внутренняя резервная копия — её можно восстановить здесь же.
+            Фотографии в неё не входят: если они нужны, сделайте экспорт с фото заранее.
           </Text>
           <Button
             testID="data-wipe"
@@ -372,7 +378,7 @@ export default function DataScreen() {
                 onPress={() => setImportMode('replace')}
               />
               <Text style={{ color: colors.textSecondary, fontSize: fontSizes.sm, lineHeight: 18, flex: 1 }}>
-                Текущие данные будут заменены данными файла. Перед заменой автоматически создаётся внутренняя копия.
+                Текущие данные будут заменены данными файла. Перед заменой автоматически создаётся внутренняя копия без фотографий.
               </Text>
             </View>
             <View style={{ height: spacing.lg }} />
@@ -404,7 +410,7 @@ export default function DataScreen() {
       <ConfirmDialog
         visible={confirmWipe}
         title="Удалить все данные?"
-        message="Будут удалены все предметы, задачи, события, сессии и цели. Настройки вернутся к значениям по умолчанию. Автоматически создаётся внутренняя резервная копия."
+        message="Будут удалены все предметы, задачи, события, сессии, цели и фотографии конспектов. Настройки вернутся к значениям по умолчанию. Автоматически создаётся внутренняя резервная копия без фотографий."
         confirmLabel="Продолжить"
         cancelLabel="Отмена"
         danger
@@ -417,7 +423,7 @@ export default function DataScreen() {
       <ConfirmDialog
         visible={confirmWipeFinal}
         title="Точно удалить?"
-        message="Это действие затронет все ваши учебные данные на этом устройстве. Отменить его можно будет только восстановлением из внутренней копии."
+        message="Это действие затронет все ваши учебные данные и фотографии на этом устройстве. Текст можно будет восстановить из внутренней копии, но фотографии в неё не входят."
         confirmLabel="Да, удалить всё"
         cancelLabel="Нет, оставить"
         danger

@@ -269,6 +269,33 @@ describe('Импорт (сценарии 13–15)', () => {
     expect((await db.settings.get()).displayName).toBe('До сброса');
   });
 
+  it('полный сброс сохраняет внутреннюю копию без ссылок на фотографии', async () => {
+    const { db } = await openTestDb();
+    await db.lessonNotes.upsert(
+      {
+        subjectId: null,
+        lessonKey: 'photo-note',
+        lessonTitle: 'Физика',
+        lessonStartAt: NOW,
+        text: 'Конспект с фото',
+        important: false,
+        photos: ['photo-1.jpg'],
+      },
+      NOW
+    );
+
+    const { internalBackupId } = await wipeAllData(db, 'user-reset', NOW);
+    const row = await db.driver.getFirst<{ payload_json: string }>(
+      'SELECT payload_json FROM data_backups WHERE id = ?',
+      [internalBackupId]
+    );
+    const backup = parseBackup(row!.payload_json);
+
+    expect(backup.data.lessonNotes).toHaveLength(1);
+    expect(backup.data.lessonNotes![0]!.photos).toEqual([]);
+    expect(backup.data.lessonPhotos).toBeUndefined();
+  });
+
   it('неизвестные поля игнорируются, отсутствующие необязательные получают значения по умолчанию', () => {
     const withExtras = {
       format: BACKUP_FORMAT,

@@ -11,8 +11,10 @@ import { logger } from '../core/logger';
 export const PHOTO_MAX_SIDE = 1600;
 export const PHOTO_QUALITY = 0.6;
 
+const PHOTOS_DIR_NAME = 'lesson-notes';
+
 function photosDir(): Directory {
-  const dir = new Directory(Paths.document, 'lesson-notes');
+  const dir = new Directory(Paths.document, PHOTOS_DIR_NAME);
   if (!dir.exists) dir.create({ intermediates: true });
   return dir;
 }
@@ -45,6 +47,22 @@ export function deletePhoto(name: string): void {
     if (f.exists) f.delete();
   } catch (error) {
     logger.warn('notes', 'Не удалось удалить фото конспекта', { name, error });
+  }
+}
+
+/**
+ * Удалить все фотографии конспектов (полный сброс данных).
+ * Возвращает false, если каталог не удалось очистить полностью.
+ */
+export function deleteAllPhotos(): boolean {
+  try {
+    const dir = new Directory(Paths.document, PHOTOS_DIR_NAME);
+    if (!dir.exists) return true;
+    dir.delete();
+    return true;
+  } catch (error) {
+    logger.warn('notes', 'Не удалось удалить фотографии конспектов', { error });
+    return false;
   }
 }
 

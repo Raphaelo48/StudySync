@@ -814,6 +814,9 @@ export async function deleteInternalBackup(db: AppDatabase, backupId: string): P
 /**
  * Полный сброс пользовательских данных (с предварительной внутренней копией).
  * Настройки возвращаются к значениям по умолчанию.
+ *
+ * Фотографии конспектов удаляются вызывающим кодом (см. `deleteAllPhotos`),
+ * поэтому во внутреннюю копию попадают конспекты без ссылок на файлы фото.
  */
 export async function wipeAllData(
   db: AppDatabase,
@@ -821,7 +824,15 @@ export async function wipeAllData(
   now: number = Date.now()
 ): Promise<{ internalBackupId: string }> {
   const snapshot = await exportAll(db, now);
-  const internalBackupId = await saveInternalBackup(db, snapshot, reason, now);
+  const snapshotWithoutPhotos: BackupFile = {
+    ...snapshot,
+    data: {
+      ...snapshot.data,
+      lessonNotes: (snapshot.data.lessonNotes ?? []).map((note) => ({ ...note, photos: [] })),
+      lessonPhotos: undefined,
+    },
+  };
+  const internalBackupId = await saveInternalBackup(db, snapshotWithoutPhotos, reason, now);
   await db.driver.transaction(async () => {
     await db.driver.exec('DELETE FROM subtasks');
     await db.driver.exec('DELETE FROM events');
