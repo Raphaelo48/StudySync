@@ -126,6 +126,41 @@ https://raphaelo48.github.io/StudySync/privacy.html
 4. **Приложение.** В консоли создайте приложение, загрузите APK, иконку 512×512, скриншоты и тексты выше, укажите ссылку на политику конфиденциальности из раздела «Политика конфиденциальности».
 5. **Модерация.** Отправьте приложение на модерацию.
 
+## Сборка через Android Studio (без EAS)
+
+1. **Путь к проекту — только ASCII.** Android Gradle Plugin падает с ошибкой
+   `Your project path contains non-ASCII characters`, если в пути есть кириллица или пробелы
+   (например, `OneDrive\Рабочий стол\...`). Скопируйте проект в путь без кириллицы, например:
+   `C:\Users\shang\StudySync`.
+2. **Нативный проект.** Если папки `android` нет, выполните в корне проекта:
+   ```
+   npx expo prebuild --platform android
+   ```
+   Папка `android/` в `.gitignore` и в GitHub не коммитится. `versionCode` берётся из
+   `app.json` → `expo.android.versionCode` (сейчас `3`).
+3. **Ключ и пароли.** Скачайте `credentials.json` из EAS:
+   ```
+   eas credentials --platform android
+   ```
+   Выберите `Credentials.json: Upload/Download credentials between EAS servers and your local json`
+   → `Download credentials from EAS to credentials.json`.
+   В файле будут `keystorePath`, `keystorePassword`, `keyAlias`, `keyPassword`.
+   `credentials.json` добавлен в `.gitignore` — не коммитьте его.
+4. **Android Studio.**
+   - `File` → `Open` → папка `android` внутри проекта (например, `C:\Users\shang\StudySync\android`).
+   - Установите через SDK Manager: Android SDK Platform 37, Build-Tools 37.0.0,
+     NDK 27.1.12297006 и CMake (версию, которую попросит Gradle).
+   - `Settings` → `Build, Execution, Deployment` → `Build Tools` → `Gradle` → Gradle JDK: 21.
+   - Дождитесь окончания Gradle Sync.
+5. **Подписанный APK.** `Build` → `Generate Signed App Bundle / APK` → `APK` → `Next`.
+   - Key store path: `<папка проекта>\@raphaelo48__studysync.jks`.
+   - Key store password, Key alias, Key password — из `credentials.json`.
+   - Build Variants: `release` → `Finish`.
+   - Не используйте `Build` → `Build APK(s)`: в шаблоне release подписывается debug-ключом.
+6. **Проверка.** `Build` → `Analyze APK` → убедитесь, что пакет `ru.raphaelo48.studysync`,
+   `versionCode 3`, `versionName 1.0.0`, подпись не debug. Установите APK на телефон и проверьте
+   политику конфиденциальности и удаление фото при сбросе.
+
 ## Чек-лист перед повторной модерацией
 
 - [ ] `PRIVACY.md` добавлен в ветку `main` и ссылка открывается в режиме инкогнито без входа в GitHub.
@@ -139,8 +174,12 @@ https://raphaelo48.github.io/StudySync/privacy.html
 ## Обновления
 
 1. Внесите изменения в код.
-2. Увеличьте `version` в `app.json` (например, 1.0.1).
-3. Выполните `eas build --profile rustore --platform android`.
+2. Увеличьте `version` в `app.json` (например, 1.0.1), а для локальной сборки — ещё и
+   `android.versionCode` (для EAS при `appVersionSource: remote` номер сборки ведётся на сервере).
+3. Соберите APK:
+   - EAS: `eas build --profile rustore --platform android`;
+   - Android Studio: `npx expo prebuild --platform android`, затем `Build` → `Generate Signed App Bundle / APK`
+     (или обновите `android/app/build.gradle`, если папка `android` уже есть).
 4. В консоли RuStore загрузите новый APK в новую версию и отправьте на модерацию.
 
 ## Контакты
