@@ -23,6 +23,7 @@ import { runAutoSync } from '../src/logic/kgeuAutoSync';
 import { pluralRu } from '../src/core/time';
 import { TimerProvider } from '../src/state/TimerContext';
 import { ToastHost } from '../src/components/ui/overlays';
+import { NewYearOverlay } from '../src/components/newyear/NewYearOverlay';
 import { getNotificationClient } from '../src/notifications/client';
 import { resyncAllNotifications } from '../src/notifications/scheduler';
 import { useDatabase } from '../src/state/AppContexts';
@@ -154,6 +155,7 @@ export default function RootLayout() {
                   <NotificationsSyncBridge />
                   <KgeuAutoSyncBridge />
                   <ThemedStack />
+                  <NewYearOverlay />
                   <ToastHost />
                 </TimerProvider>
               </ToastProviderInternal>

@@ -4,10 +4,12 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../../src/state/AppContexts';
+import { useSettings, useTheme } from '../../src/state/AppContexts';
+import { NEW_YEAR } from '../../src/theme/newYear';
 
 export default function TabsLayout() {
   const { colors, fontSizes } = useTheme();
+  const { settings } = useSettings();
   return (
     <Tabs
       screenOptions={{
@@ -16,7 +18,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
           backgroundColor: colors.tabBar,
-          borderTopColor: colors.borderSoft,
+          borderTopColor: settings.newYearStyle ? NEW_YEAR.goldBorder : colors.borderSoft,
         },
         tabBarLabelStyle: {
           fontSize: fontSizes.xs - 1,

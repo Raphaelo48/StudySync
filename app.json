@@ -19,7 +19,7 @@
     },
     "android": {
       "package": "ru.raphaelo48.studysync",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#101322",
         "foregroundImage": "./assets/android-icon-foreground.png",

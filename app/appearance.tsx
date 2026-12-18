@@ -11,8 +11,11 @@ import { ScreenHeader } from '../src/components/ScreenHeader';
 import { Button, Card, Chip } from '../src/components/ui/primitives';
 import { SegmentedControl, SwitchRow } from '../src/components/ui/inputs';
 import { EventCard } from '../src/components/schedule/EventCard';
+import { NewYearBanner } from '../src/components/newyear/NewYearBanner';
+import { NewYearGarland } from '../src/components/newyear/NewYearGarland';
 import { useResolvedColorScheme, useSettings, useTheme } from '../src/state/AppContexts';
 import { ACCENTS } from '../src/theme/tokens';
+import { NEW_YEAR } from '../src/theme/newYear';
 import { HOME_BLOCKS, toggleHomeBlock } from '../src/logic/prefs';
 import { DEFAULT_SETTINGS, type EventWithRelations, type FontScale, type HomeBlock, type StartTab, type ThemeMode } from '../src/models/types';
 
@@ -52,7 +55,7 @@ function sampleLesson(): EventWithRelations {
 }
 
 export default function AppearanceScreen() {
-  const { colors, fontSizes, spacing } = useTheme();
+  const { colors, fontSizes, spacing, radii, isDark } = useTheme();
   const scheme = useResolvedColorScheme();
   const { settings, update } = useSettings();
   const hidden = settings.homeHiddenBlocks;
@@ -61,6 +64,7 @@ export default function AppearanceScreen() {
     settings.accentColor !== DEFAULT_SETTINGS.accentColor ||
     settings.fontScale !== DEFAULT_SETTINGS.fontScale ||
     settings.compactSchedule !== DEFAULT_SETTINGS.compactSchedule ||
+    settings.newYearStyle !== DEFAULT_SETTINGS.newYearStyle ||
     settings.startTab !== DEFAULT_SETTINGS.startTab ||
     hidden.length > 0;
 
@@ -130,6 +134,38 @@ export default function AppearanceScreen() {
           <EventCard event={sampleLesson()} compact={settings.compactSchedule} testID="appearance-preview" />
         </View>
 
+        {/* Новогоднее настроение: стиль и анимации можно выключить одним переключателем */}
+        <Card>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Ionicons name="snow-outline" size={18} color={isDark ? NEW_YEAR.ice : NEW_YEAR.iceDeep} />
+            <Text style={{ color: colors.text, fontSize: fontSizes.md, fontWeight: '700' }}>Новогоднее настроение</Text>
+          </View>
+          <SwitchRow
+            testID="appearance-new-year"
+            label="Новогодний стиль и анимации"
+            description="Снегопад, гирлянда и праздничное оформление. Можно выключить в любой момент."
+            value={settings.newYearStyle}
+            onValueChange={(v) => void update({ newYearStyle: v })}
+          />
+          {settings.newYearStyle ? (
+            <View
+              testID="appearance-newyear-preview"
+              style={{
+                marginTop: spacing.xs,
+                padding: spacing.md,
+                borderRadius: radii.md,
+                borderWidth: 1,
+                borderColor: colors.borderSoft,
+                backgroundColor: colors.surfaceAlt,
+                gap: 6,
+              }}
+            >
+              <NewYearGarland testID="appearance-newyear-garland" />
+              <NewYearBanner compact testID="appearance-newyear-banner" />
+            </View>
+          ) : null}
+        </Card>
+
         <Card>
           <SwitchRow
             testID="appearance-compact"
@@ -181,6 +217,7 @@ export default function AppearanceScreen() {
                 accentColor: DEFAULT_SETTINGS.accentColor,
                 fontScale: DEFAULT_SETTINGS.fontScale,
                 compactSchedule: DEFAULT_SETTINGS.compactSchedule,
+                newYearStyle: DEFAULT_SETTINGS.newYearStyle,
                 startTab: DEFAULT_SETTINGS.startTab,
                 homeHiddenBlocks: [],
               })

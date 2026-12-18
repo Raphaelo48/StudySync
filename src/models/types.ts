@@ -257,6 +257,8 @@ export interface UserSettings {
   homeHiddenBlocks: HomeBlock[];
   /** Компактные карточки пар в расписании. */
   compactSchedule: boolean;
+  /** Новогодний стиль: снегопад, гирлянда и праздничное настроение. */
+  newYearStyle: boolean;
   /* ---- Расписание КГЭУ ---- */
   /** Тихо обновлять расписание своей группы при открытии приложения. */
   autoSyncGroup: boolean;
@@ -353,6 +355,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   startTab: 'index',
   homeHiddenBlocks: [],
   compactSchedule: false,
+  newYearStyle: true,
   autoSyncGroup: true,
   kgeuGroupId: null,
   kgeuGroupName: null,

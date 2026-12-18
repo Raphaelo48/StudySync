@@ -63,6 +63,7 @@ describe('Персонализация: хранение настроек', () =
     expect(s.startTab).toBe('index');
     expect(s.homeHiddenBlocks).toEqual([]);
     expect(s.compactSchedule).toBe(false);
+    expect(s.newYearStyle).toBe(true);
     expect(s.autoSyncGroup).toBe(true);
     expect(s.kgeuGroupId).toBeNull();
     expect(s.kgeuRecent).toEqual([]);
@@ -77,6 +78,7 @@ describe('Персонализация: хранение настроек', () =
       startTab: 'schedule',
       homeHiddenBlocks: ['stats', 'debts'],
       compactSchedule: true,
+      newYearStyle: false,
       kgeuGroupId: 14569,
       kgeuGroupName: 'А-1-22',
     });
@@ -87,6 +89,7 @@ describe('Персонализация: хранение настроек', () =
       startTab: 'schedule',
       homeHiddenBlocks: ['stats', 'debts'],
       compactSchedule: true,
+      newYearStyle: false,
       kgeuGroupId: 14569,
       kgeuGroupName: 'А-1-22',
       notifyLessonBeforeMin: 25,
@@ -112,17 +115,25 @@ describe('Персонализация: хранение настроек', () =
     const p = parsePrefs({ homeHiddenBlocks: ['stats', 'stats'], kgeuRecent: many });
     expect(p.homeHiddenBlocks).toEqual(['stats']);
     expect(p.kgeuRecent).toHaveLength(MAX_RECENT);
+    const bad = parsePrefs({ newYearStyle: 'да' });
+    expect(bad.newYearStyle).toBe(true);
   });
 
   it('резервная копия переносит персонализацию, а мусор в файле игнорируется', async () => {
     const a = await openTestDb();
-    await a.db.settings.update({ accentColor: 'orange', compactSchedule: true, kgeuRecent: [{ kind: 'aud', id: 7, name: 'Б-301' }] });
+    await a.db.settings.update({
+      accentColor: 'orange',
+      compactSchedule: true,
+      newYearStyle: false,
+      kgeuRecent: [{ kind: 'aud', id: 7, name: 'Б-301' }],
+    });
     const file = await exportAll(a.db, NOW);
     const b = await openTestDb();
     await importBackup(b.db, parseBackup(serializeBackup(file)), 'replace', NOW);
     const s = await b.db.settings.get();
     expect(s.accentColor).toBe('orange');
     expect(s.compactSchedule).toBe(true);
+    expect(s.newYearStyle).toBe(false);
     expect(s.kgeuRecent).toEqual([{ kind: 'aud', id: 7, name: 'Б-301' }]);
 
     const broken = JSON.parse(serializeBackup(file));

@@ -18,6 +18,8 @@ import { computeDayLoad, type DayLoadInfo } from '../../src/logic/analytics';
 import { conflictingIds } from '../../src/logic/conflicts';
 import { toggleTaskDone } from '../../src/logic/taskStatusService';
 import { DebtCard } from '../../src/components/debts/DebtCard';
+import { NewYearBanner } from '../../src/components/newyear/NewYearBanner';
+import { NewYearGarland } from '../../src/components/newyear/NewYearGarland';
 import type { DebtWithSubject, HomeBlock } from '../../src/models/types';
 import {
   DAY_MS,
@@ -161,6 +163,13 @@ export default function HomeScreen() {
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
+        {settings.newYearStyle ? (
+          <View testID="home-newyear" style={{ marginBottom: spacing.sm, gap: 4 }}>
+            <NewYearGarland testID="home-newyear-garland" />
+            <NewYearBanner />
+          </View>
+        ) : null}
+
         {/* Приветствие */}
         <View style={styles.greetingRow}>
           <View style={{ flex: 1 }}>

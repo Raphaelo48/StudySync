@@ -134,4 +134,22 @@ describe('Персонализация и поиск расписания', () =
       timeout: 10000,
     });
   });
+
+  it('новогодний стиль включается и выключается в оформлении', async () => {
+    renderRouter(APP_DIR, { initialUrl: '/appearance' });
+    await expectScreen('appearance-screen');
+    const overlay = () => screen.queryByTestId('newyear-overlay', { includeHiddenElements: true });
+    await waitFor(() => expect(overlay()).toBeTruthy(), { timeout: 10000 });
+    expect(screen.getByTestId('appearance-new-year-switch').props.value).toBe(true);
+    expect(screen.getByTestId('appearance-newyear-preview')).toBeTruthy();
+
+    fireEvent(screen.getByTestId('appearance-new-year-switch'), 'valueChange', false);
+    await waitFor(() => expect(screen.queryByTestId('appearance-newyear-preview')).toBeNull(), { timeout: 10000 });
+    expect(overlay()).toBeNull();
+    expect(screen.getByTestId('appearance-new-year-switch').props.value).toBe(false);
+
+    fireEvent(screen.getByTestId('appearance-new-year-switch'), 'valueChange', true);
+    await waitFor(() => expect(screen.getByTestId('appearance-newyear-preview')).toBeTruthy(), { timeout: 10000 });
+    expect(overlay()).toBeTruthy();
+  });
 });
