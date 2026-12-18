@@ -28,6 +28,13 @@ expo-env.d.ts
 .env
 .env*.local
 
+# секреты подписи (выгрузка EAS credentials)
+credentials.json
+
+# IDE
+.idea/
+*.iml
+
 # прочее
 coverage/
 *.log
